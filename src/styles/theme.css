@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Lucid design tokens — see DESIGN.md
+   Light values are defined on bare :root. Dark values are redefined under both
+   the OS media query and the explicit [data-theme] stamp, so the in-app toggle
+   wins in both directions.
+   ========================================================================= */
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Radius tiers — §6 */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  /* Motion — §8 */
+  --ease-out-lucid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-lucid: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Type scale — §1 */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+  --text-title-1: 1.75rem;
+  --text-title-1--line-height: 1.2;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.3;
+  --text-title-2--letter-spacing: -0.015em;
+  --text-title-3: 1.125rem;
+  --text-title-3--line-height: 1.35;
+  --text-title-3--letter-spacing: -0.01em;
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1.2;
+  --text-overline--letter-spacing: 0.08em;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces — §3 */
+  --plane: #fbfbfe;
+  --surface: #ffffff;
+  --surface-2: #f4f4fb;
+  --surface-3: #ffffff;
+  --surface-accent: #eeedff;
+  --scrim: rgb(5 3 21 / 0.45);
+
+  /* Ink */
+  --ink: #050315;
+  --ink-2: #4b4a63;
+  --ink-3: #71708c;
+  --ink-inverse: #ffffff;
+
+  /* Brand — §4 */
+  --primary: #2f27ce;
+  --primary-hover: #271fb0;
+  --primary-soft: #dedcff;
+  --primary-soft-ink: #2a22a8;
+  --accent: #433bff;
+  --secondary: #dedcff;
+
+  /* Status — reserved, never a chart series */
+  --good: #0ca30c;
+  --good-soft: #e6f6e6;
+  --warn: #b57c00;
+  --warn-soft: #fdf3dd;
+  --serious: #c0603a;
+  --serious-soft: #fceee7;
+  --critical: #d03b3b;
+  --critical-soft: #fbe9e9;
+
+  /* Borders — §5 */
+  --border: rgb(5 3 21 / 0.10);
+  --border-strong: rgb(5 3 21 / 0.18);
+  --border-accent: color-mix(in oklab, var(--primary) 40%, transparent);
+
+  /* Chart chrome & series — §10 */
+  --chart-surface: #ffffff;
+  --grid: #ecebf4;
+  --axis: #d8d7e6;
+  --series-1: #433bff;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --ramp-1: #a49dfa;
+  --ramp-2: #7c72f7;
+  --ramp-3: #5a4ff0;
+  --ramp-4: #3d33d6;
+  --ramp-5: #241d9e;
+  --ramp-0: #edecfb;
+  --diverge-neutral: #efeff6;
+
+  /* Durations */
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 380ms;
+  --dur-5: 700ms;
+
+  /* Layout */
+  --w-reading: 680px;
+  --w-app: 1200px;
+  --w-wide: 1400px;
+  --nav-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --plane: #08071b;
+    --surface: #111029;
+    --surface-2: #181733;
+    --surface-3: #1e1d3d;
+    --surface-accent: #201f52;
+    --scrim: rgb(2 2 10 / 0.65);
+
+    --ink: #f4f4fb;
+    --ink-2: #a9a7c4;
+    --ink-3: #82809f;
+    --ink-inverse: #08071b;
+
+    --primary: #6f66f2;
+    --primary-hover: #8079f5;
+    --primary-soft: #241d9e;
+    --primary-soft-ink: #d3d0ff;
+    --accent: #8b83ff;
+    --secondary: #241d9e;
+
+    --good: #35c035;
+    --good-soft: #10321a;
+    --warn: #e0a52a;
+    --warn-soft: #35290d;
+    --serious: #e08a5f;
+    --serious-soft: #35200f;
+    --critical: #ef6a68;
+    --critical-soft: #3a1618;
+
+    --border: rgb(255 255 255 / 0.10);
+    --border-strong: rgb(255 255 255 / 0.18);
+
+    --chart-surface: #111029;
+    --grid: #20203f;
+    --axis: #2c2b4f;
+    --series-1: #7f76f0;
+    --series-2: #dd6b34;
+    --series-3: #1ea273;
+    --series-4: #c98500;
+    --ramp-1: #3d33d6;
+    --ramp-2: #5a4ff0;
+    --ramp-3: #7c72f7;
+    --ramp-4: #a49dfa;
+    --ramp-5: #c9c5fb;
+    --ramp-0: #1a1940;
+    --diverge-neutral: #252445;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane: #08071b;
+  --surface: #111029;
+  --surface-2: #181733;
+  --surface-3: #1e1d3d;
+  --surface-accent: #201f52;
+  --scrim: rgb(2 2 10 / 0.65);
+
+  --ink: #f4f4fb;
+  --ink-2: #a9a7c4;
+  --ink-3: #82809f;
+  --ink-inverse: #08071b;
+
+  --primary: #6f66f2;
+  --primary-hover: #8079f5;
+  --primary-soft: #241d9e;
+  --primary-soft-ink: #d3d0ff;
+  --accent: #8b83ff;
+  --secondary: #241d9e;
+
+  --good: #35c035;
+  --good-soft: #10321a;
+  --warn: #e0a52a;
+  --warn-soft: #35290d;
+  --serious: #e08a5f;
+  --serious-soft: #35200f;
+  --critical: #ef6a68;
+  --critical-soft: #3a1618;
+
+  --border: rgb(255 255 255 / 0.10);
+  --border-strong: rgb(255 255 255 / 0.18);
+
+  --chart-surface: #111029;
+  --grid: #20203f;
+  --axis: #2c2b4f;
+  --series-1: #7f76f0;
+  --series-2: #dd6b34;
+  --series-3: #1ea273;
+  --series-4: #c98500;
+  --ramp-1: #3d33d6;
+  --ramp-2: #5a4ff0;
+  --ramp-3: #7c72f7;
+  --ramp-4: #a49dfa;
+  --ramp-5: #c9c5fb;
+  --ramp-0: #1a1940;
+  --diverge-neutral: #252445;
+}
+
+/* Expose tokens as Tailwind colour utilities (bg-surface, text-ink, ...) */
+@theme inline {
+  --color-plane: var(--plane);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-accent: var(--surface-accent);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-ink: var(--primary-soft-ink);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-serious: var(--serious);
+  --color-serious-soft: var(--serious-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+}
+
+/* ============================================================================
+   Base
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+  border-color: var(--border);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+#root {
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--primary-soft-ink);
+}
+
+/* Focus ring — §5. 2px surface gap, then 2px accent. */
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+  border-radius: var(--radius-xs);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Long learner words must never push the layout sideways. */
+.learner-text {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 379px) {
+  :root {
+    --text-display: 2.125rem;
+    --text-title-1: 1.5rem;
+  }
+}
+
+/* Small utilities that earn a class */
+.hairline {
+  border: 1px solid var(--border);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-b {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.safe-t {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* Reduced motion — §8 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes lucid-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--ink) 6%, transparent),
+    transparent
+  );
+  animation: lucid-shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }
+}
