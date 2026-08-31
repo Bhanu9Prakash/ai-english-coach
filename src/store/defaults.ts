@@ -4,12 +4,30 @@ import {
   type LucidState,
   type SkillId,
   type SkillScore,
+  type ThemePref,
   type UserPreferences,
 } from '@/types/model'
-import { SCHEMA_VERSION } from './persist'
+import { SCHEMA_VERSION, THEME_KEY } from './persist'
+
+/**
+ * The boot script in index.html stamps the theme from localStorage before React
+ * runs. If the store then started at 'system' it would immediately overwrite
+ * that stamp, producing a flash of the wrong theme, so the default is read from
+ * the same key the boot script uses.
+ */
+function storedTheme(): ThemePref {
+  try {
+    const v = localStorage.getItem(THEME_KEY)
+    return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
+  } catch {
+    return 'system'
+  }
+}
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'system',
+  // Overwritten per-instance in emptyState(); the constant stays a plain object
+  // so it is safe to import and spread anywhere.
   dailyGoalMinutes: 15,
   reminders: true,
   reminderTime: '19:00',
@@ -56,7 +74,7 @@ export function emptyState(): LucidState {
   return {
     schemaVersion: SCHEMA_VERSION,
     user: null,
-    preferences: { ...DEFAULT_PREFERENCES },
+    preferences: { ...DEFAULT_PREFERENCES, theme: storedTheme() },
     profile: {
       goals: [],
       context: '',

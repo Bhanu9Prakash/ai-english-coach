@@ -58,6 +58,7 @@ export function buildSnapshot(state: LucidState, date = today()): ProgressSnapsh
   const v = vocabStats(state.vocabulary)
   const recent = recentAttemptText(state, 14)
   const grammarAccuracy = accuracyOver(state, 14)
+  const previous = state.snapshots[state.snapshots.length - 1]
   return {
     id: uid('snap'),
     date,
@@ -66,8 +67,8 @@ export function buildSnapshot(state: LucidState, date = today()): ProgressSnapsh
     vocabularyDiversity: recent.mtld,
     grammarAccuracy,
     fillerRate: recent.fillerRate,
-    speakingMinutes: minutesOfKind(state, 'speaking', 7),
-    practiceMinutes: minutesOfKind(state, 'all', 7),
+    speakingMinutes: minutesOfKind(state, 'speaking', 7) || (previous?.speakingMinutes ?? 0),
+    practiceMinutes: minutesOfKind(state, 'all', 7) || (previous?.practiceMinutes ?? 0),
     meanSentenceLength: recent.meanSentenceLength,
     clarityScore: state.skills.clarity?.value ?? 55,
     recurringErrors: state.errors.filter((e) => e.status === 'active').length,
@@ -101,6 +102,13 @@ function recentAttemptText(state: LucidState, days: number) {
   return { mtld: m.mtld, fillerRate: m.fillerRate, meanSentenceLength: m.meanSentenceLength }
 }
 
+/**
+ * Accuracy is the share of attempts with no error in the window. When there is
+ * no new evidence we carry the previous value forward rather than substituting
+ * the grammar *skill* score — they are different quantities on different scales,
+ * and splicing them puts a cliff in the chart that reports a change that never
+ * happened.
+ */
 export function accuracyOver(state: LucidState, days: number): number {
   const cutoff = Date.now() - days * 86400000
   let correct = 0
@@ -112,8 +120,16 @@ export function accuracyOver(state: LucidState, days: number): number {
       if (a.correct) correct++
     }
   }
-  if (!total) return state.skills.grammar?.value ?? 60
-  return round((correct / total) * 100)
+  if (!total) {
+    return state.snapshots[state.snapshots.length - 1]?.grammarAccuracy ?? state.skills.grammar?.value ?? 60
+  }
+  const measured = round((correct / total) * 100)
+  // Smooth against the last value so a handful of attempts cannot swing the
+  // series; the more evidence, the more the new measurement counts.
+  const prior = state.snapshots[state.snapshots.length - 1]?.grammarAccuracy
+  if (prior == null) return measured
+  const weight = Math.min(0.6, total / 25)
+  return round(prior * (1 - weight) + measured * weight)
 }
 
 export function minutesOfKind(state: LucidState, kind: 'speaking' | 'all', days: number): number {

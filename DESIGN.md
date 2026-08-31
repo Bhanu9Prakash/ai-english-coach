@@ -220,8 +220,16 @@ Defined once, applied uniformly.
 | Error | `--critical` 1px border + icon + message text below. Never a red glow. |
 | Focus | The focus ring above. |
 
-**Touch targets** are a minimum of **44 × 44 px**. Small-looking icon buttons get an
-invisible expanded hit area, not a bigger icon.
+**Touch targets** are a minimum of **44 × 44 px**. Small-looking controls — icon
+buttons, chips, the settings switch — get an invisible expanded hit area (padding
+plus a negative margin), never a bigger visual element.
+
+There is exactly **one documented exception**: the cells of the practice-calendar
+heatmap, which are 13 px by convention and cannot be 44 px without destroying the
+form. They are permitted because they are *supplementary* — every cell carries its
+own `aria-label`, the same totals are stated in the summary line beneath the
+calendar, and the per-session detail is reachable from the practice-history list.
+Nothing in the product is only available by hitting one of those cells.
 
 ---
 
