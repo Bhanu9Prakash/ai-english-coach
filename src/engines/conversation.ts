@@ -178,7 +178,11 @@ export function buildConversationFeedback(
     didWell.push(`You covered ${hit.length} of the ${scenario.beats.length} things this conversation needed — including "${hit[hit.length - 1]}".`)
   }
   if (metrics.fillerRate < 0.03 && metrics.words > 40) {
-    didWell.push(`Only ${metrics.fillerCount} filler ${metrics.fillerCount === 1 ? 'word' : 'words'} across ${metrics.words} words. That reads as composed.`)
+    didWell.push(
+      metrics.fillerCount === 0
+        ? `Not one filler word across ${metrics.words} words. That reads as composed.`
+        : `Only ${metrics.fillerCount} filler ${metrics.fillerCount === 1 ? 'word' : 'words'} across ${metrics.words} words. That reads as composed.`,
+    )
   }
   if (!didWell.length) {
     didWell.push('You stayed in English for the whole conversation and finished every turn. That is the foundation everything else sits on.')

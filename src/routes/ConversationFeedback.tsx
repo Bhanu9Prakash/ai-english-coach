@@ -99,7 +99,9 @@ export default function ConversationFeedback() {
 
         <section>
           <h2 className="text-overline uppercase tracking-[0.08em] text-ink-3 mb-3">
-            Three high-impact improvements
+            {feedback.improvements.length === 1
+              ? 'The one thing worth changing'
+              : `${feedback.improvements.length === 2 ? 'Two' : 'Three'} high-impact improvements`}
           </h2>
           <ol className="space-y-2.5 list-none p-0 m-0">
             {feedback.improvements.map((imp, i) => (

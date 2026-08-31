@@ -103,7 +103,7 @@ export default function Today() {
                   onClick={() => setMinutes(m)}
                   className={cn(
                     'min-h-9 px-3 rounded-[var(--radius-xs)] text-label font-medium tabular transition-colors duration-[var(--dur-2)]',
-                    minutes === m ? 'bg-[var(--surface)] text-ink shadow-sm' : 'text-ink-3 hover:text-ink-2',
+                    minutes === m ? 'bg-[var(--surface-3)] text-ink border border-[var(--border)] shadow-sm' : 'text-ink-3 hover:text-ink-2',
                   )}
                 >
                   {m}m

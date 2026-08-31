@@ -189,21 +189,26 @@ export function VersionCompare({
   label = 'Natural version',
   stronger,
   strongerLabel = 'Stronger version',
+  /** Omit when the learner's sentence is already shown annotated above. */
+  showOriginal = true,
 }: {
   original: string
   corrected: string
   label?: string
   stronger?: string
   strongerLabel?: string
+  showOriginal?: boolean
 }) {
   return (
     <div className="space-y-3">
-      <div>
-        <p className="text-overline uppercase tracking-[0.08em] text-ink-3 mb-1.5">What you said</p>
-        <p className="text-body-lg text-ink-3 learner-text line-through decoration-1 decoration-[var(--ink-3)]/40">
-          {original}
-        </p>
-      </div>
+      {showOriginal && (
+        <div>
+          <p className="text-overline uppercase tracking-[0.08em] text-ink-3 mb-1.5">What you said</p>
+          <p className="text-body-lg text-ink-3 learner-text line-through decoration-1 decoration-[var(--ink-3)]/40">
+            {original}
+          </p>
+        </div>
+      )}
       <motion.div
         layout
         initial={{ opacity: 0, y: 10 }}

@@ -754,6 +754,20 @@ export const GRAMMAR_RULES: GrammarRule[] = [
 
   /* ---------------------------------------------------------------- register */
   {
+    id: 'reg-do-the-needful-object',
+    label: 'Dated business phrasing',
+    pattern: 'do the needful',
+    category: 'register',
+    class: 'unnatural',
+    // When an object follows ("…regarding the deployment"), the replacement has
+    // to absorb the preposition or the sentence comes out broken.
+    test: /\b(kindly\s+)?do the needful\s+(?:regarding|with|for|on|about)\b/gi,
+    fix: 'take care of',
+    why: 'This reads as dated in most international workplaces. "Could you take care of the deployment?" is clearer and warmer.',
+    skills: NP,
+    priority: 4,
+  },
+  {
     id: 'reg-do-the-needful',
     label: 'Dated business phrasing',
     pattern: 'do the needful',
@@ -771,7 +785,7 @@ export const GRAMMAR_RULES: GrammarRule[] = [
     pattern: 'revert meaning reply',
     category: 'word-choice',
     class: 'unnatural',
-    test: /\b(please\s+)?revert\s+(to me|back to me|at the earliest|soon)\b/gi,
+    test: /\b(please\s+)?revert\s+(?:back\s+)?(?:to me|at the earliest|soon|asap)\b/gi,
     fix: 'get back to me',
     why: 'To most readers "revert" means "undo a change". For a reply, use "get back to me".',
     skills: NP,
@@ -783,8 +797,13 @@ export const GRAMMAR_RULES: GrammarRule[] = [
     pattern: 'doubt meaning question',
     category: 'word-choice',
     class: 'unnatural',
-    test: /\b(i have a|i had a|one|a small|a quick|my)\s+doubt\b/gi,
-    fix: (m) => `${m[1]} question`,
+    test: /\b(a|an|one|some|any|my|the|another)\s+(small\s+|quick\s+|little\s+)?doubts?\b/gi,
+    fix: (m) => {
+      const det = m[1].toLowerCase()
+      const plural = det === 'some' || det === 'any'
+      const article = det === 'an' ? 'a' : m[1]
+      return `${article} ${m[2] ?? ''}question${plural ? 's' : ''}`
+    },
     why: '"Doubt" means you don\'t believe something. For something you want explained, say "question".',
     skills: NP,
     priority: 3,

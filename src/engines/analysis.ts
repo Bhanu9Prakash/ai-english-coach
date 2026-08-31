@@ -89,7 +89,12 @@ function runRules(text: string, modality: 'speech' | 'text'): FeedbackItem[] {
   const findings: FeedbackItem[] = []
   const taken: [number, number][] = []
 
-  for (const rule of GRAMMAR_RULES) {
+  // Sort by priority so the most important rule claims a span first. Without
+  // this, declaration order decides, and a minor redundancy fix can pre-empt the
+  // register fix that the learner actually needed.
+  const ordered = [...GRAMMAR_RULES].sort((a, b) => b.priority - a.priority)
+
+  for (const rule of ordered) {
     // Punctuation rules are meaningless on a speech transcript.
     if (modality === 'speech' && (rule.category === 'punctuation' || rule.category === 'fragments')) continue
 

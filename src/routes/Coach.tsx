@@ -60,7 +60,7 @@ export default function Coach() {
               onClick={() => setMode(m)}
               className={cn(
                 'inline-flex items-center gap-1.5 min-h-9 px-3 rounded-[var(--radius-xs)] text-label font-medium transition-colors',
-                mode === m ? 'bg-[var(--surface)] text-ink shadow-sm' : 'text-ink-3 hover:text-ink-2',
+                mode === m ? 'bg-[var(--surface-3)] text-ink border border-[var(--border)] shadow-sm' : 'text-ink-3 hover:text-ink-2',
               )}
             >
               {m === 'voice' ? <Mic size={15} strokeWidth={1.75} /> : <Keyboard size={15} strokeWidth={1.75} />}

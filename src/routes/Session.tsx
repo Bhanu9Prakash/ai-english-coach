@@ -186,7 +186,7 @@ export default function Session() {
       </header>
 
       <main className="flex-1 mx-auto w-full max-w-[46rem] px-4 sm:px-6 py-6 pb-24">
-        <p className="text-caption text-ink-3 mb-4 text-pretty">{activity.rationale}</p>
+        <p className="text-caption text-ink-3 mb-6 text-pretty">{activity.rationale}</p>
 
         {failure && (
           <div role="alert" className="mb-5 rounded-[var(--radius-sm)] border border-[var(--critical)]/30 bg-[var(--critical-soft)] px-4 py-3">
@@ -242,7 +242,9 @@ export default function Session() {
 
               {corrected !== lastResponse && (
                 <section>
-                  <VersionCompare original={lastResponse} corrected={corrected} />
+                  {/* The learner's sentence is already above, annotated — no need
+                      to repeat it struck through. */}
+                  <VersionCompare original={lastResponse} corrected={corrected} showOriginal={false} />
                 </section>
               )}
 

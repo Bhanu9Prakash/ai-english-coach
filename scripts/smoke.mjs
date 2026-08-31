@@ -12,7 +12,12 @@ async function run(name, width, height) {
   await ctx.route('**://*.googleapis.com/**', (r) => r.abort())
   await ctx.route('**://*.gstatic.com/**', (r) => r.abort())
   const page = await ctx.newPage()
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${name}] console: ${m.text()}`) })
+  page.on('console', (m) => {
+    // The font requests this test deliberately aborts surface as console errors.
+    if (m.type() === 'error' && !/net::ERR_(FAILED|CONNECTION_RESET|BLOCKED)/.test(m.text())) {
+      errors.push(`[${name}] console: ${m.text()}`)
+    }
+  })
   page.on('pageerror', (e) => errors.push(`[${name}] pageerror: ${e.message}`))
   return { ctx, page }
 }

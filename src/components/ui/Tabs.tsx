@@ -43,7 +43,7 @@ export function Tabs<T extends string>({
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-[var(--radius-xs)] bg-[var(--surface)] border border-[var(--border)]"
+                className="absolute inset-0 rounded-[var(--radius-xs)] bg-[var(--surface-3)] border border-[var(--border)] shadow-sm"
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               />
             )}

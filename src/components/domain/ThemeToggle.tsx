@@ -31,7 +31,7 @@ export function ThemeToggle({ expanded }: { expanded?: boolean }) {
             className={cn(
               'inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] px-2.5 min-h-9 text-label font-medium',
               'transition-colors duration-[var(--dur-2)]',
-              active ? 'bg-[var(--surface)] text-ink shadow-sm' : 'text-ink-3 hover:text-ink-2',
+              active ? 'bg-[var(--surface-3)] text-ink border border-[var(--border)] shadow-sm' : 'text-ink-3 hover:text-ink-2',
             )}
           >
             <o.icon size={15} strokeWidth={1.75} />

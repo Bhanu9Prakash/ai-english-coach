@@ -102,8 +102,14 @@ in its pressed/resting state.
 | `--plane` | Page background | `#fbfbfe` | `#08071b` |
 | `--surface` | Cards, panels, list rows | `#ffffff` | `#111029` |
 | `--surface-2` | Nested surfaces, inputs, table headers | `#f4f4fb` | `#181733` |
-| `--surface-3` | Elevated: popovers, sheets, dialogs, tooltips | `#ffffff` | `#1e1d3d` |
+| `--surface-3` | Elevated: popovers, sheets, dialogs, tooltips, and the selected segment of a segmented control | `#ffffff` | `#1e1d3d` |
 | `--surface-accent` | Selected / active learning state | `#eeedff` | `#201f52` |
+
+A raised element must be **lighter than the plane it sits on in both themes**.
+This is the one place a naive dark theme breaks: `--surface` is lighter than
+`--surface-2` in light mode but *darker* in dark mode, so a selected segment
+painted with `--surface` reads as selected on light and unselected on dark.
+Anything that needs to read as raised against `--surface-2` uses `--surface-3`.
 
 **Dark mode is designed, not inverted.** The dark plane is a desaturated
 indigo-black drawn from the brand's text colour (`#050315`), so dark surfaces read

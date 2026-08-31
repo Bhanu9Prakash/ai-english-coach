@@ -46,29 +46,81 @@ const HEDGE_TRIM: [RegExp, string][] = [
   [/\bbasically\s+/gi, ''],
 ]
 
-const PROFESSIONAL_SWAPS: [RegExp, string][] = [
-  [/\bthing\b/gi, 'aspect'],
-  [/\bthings\b/gi, 'factors'],
-  [/\bstuff\b/gi, 'work'],
-  [/\bgood\b/gi, 'promising'],
-  [/\bbad\b/gi, 'problematic'],
-  [/\bbut\b/gi, 'although'],
-  [/\bso\b/gi, 'therefore'],
-  [/\bget\b/gi, 'obtain'],
-  [/\bfix\b/gi, 'address'],
-  [/\bhuge\b/gi, 'considerable'],
-  [/\bok\b/gi, 'acceptable'],
+/**
+ * Register and precision swaps.
+ *
+ * A naive word-for-word table is dangerous: replacing "get" with "obtain" turns
+ * "get back to me" into "obtain back to me", and "some" -> "several" turns
+ * "some work" into "several work". Every entry therefore carries a guard that
+ * sees the surrounding text, and anything that cannot be guarded safely is not
+ * in the table at all.
+ */
+interface Swap {
+  re: RegExp
+  to: string
+  /** Return false to leave this occurrence alone. */
+  guard?: (before: string, after: string) => boolean
+}
+
+/** True when the following word looks like a plural noun. */
+const followedByPlural = (after: string) => /^\s+[a-z]+(?:s|ies|es)\b/i.test(after) && !/^\s+(?:is|was|has|does|its)\b/i.test(after)
+
+/** True when we are at a clause boundary rather than mid-phrase. */
+const atClauseStart = (before: string) => before === '' || /[,;:.]\s*$/.test(before)
+
+const PROFESSIONAL_SWAPS: Swap[] = [
+  { re: /\bthing\b/gi, to: 'aspect' },
+  { re: /\bthings\b/gi, to: 'factors' },
+  { re: /\bstuff\b/gi, to: 'work' },
+  { re: /\bgood\b/gi, to: 'promising' },
+  { re: /\bbad\b/gi, to: 'problematic' },
+  { re: /\bhuge\b/gi, to: 'considerable' },
+  { re: /\bok\b/gi, to: 'acceptable' },
+  // "but" reads as a concession only mid-sentence; at the start it is a style
+  // choice, and swapping it there changes the rhythm rather than the register.
+  { re: /\bbut\b/gi, to: 'although', guard: (before) => !atClauseStart(before) },
+  // "so" is a connective only at a clause boundary — "so good" must not become
+  // "therefore good".
+  { re: /\bso\b/gi, to: 'therefore', guard: (before, after) => atClauseStart(before) && !/^\s+(?:much|many|far|good|bad|well|long|hard)\b/i.test(after) },
+  // "fix" as a verb, not as part of "a fix" or "the fix".
+  { re: /\bfix\b/gi, to: 'address', guard: (before) => !/\b(a|the|this|that|one|quick)\s*$/i.test(before) },
 ]
 
-const PRECISE_SWAPS: [RegExp, string][] = [
-  [/\bproblems?\b/gi, 'limitations'],
-  [/\bgood approach\b/gi, 'sound approach'],
-  [/\bcan be\b/gi, 'may be'],
-  [/\bsome\b/gi, 'several'],
-  [/\bmaybe\b/gi, 'possibly'],
-  [/\bmake better\b/gi, 'improve'],
-  [/\ba lot of\b/gi, 'considerable'],
+const PRECISE_SWAPS: Swap[] = [
+  { re: /\bproblems\b/gi, to: 'limitations' },
+  { re: /\bcan be\b/gi, to: 'may be' },
+  { re: /\bmaybe\b/gi, to: 'possibly' },
+  { re: /\bmake better\b/gi, to: 'improve' },
+  { re: /\ba lot of\b/gi, to: 'considerable' },
+  // "several" only works in front of a countable plural.
+  { re: /\bsome\b/gi, to: 'several', guard: (_before, after) => followedByPlural(after) },
 ]
+
+/** Keep the learner's capitalisation so a swap never looks like a new sentence. */
+function matchCase(original: string, replacement: string): string {
+  if (!original || !replacement) return replacement
+  if (original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase()) {
+    return replacement[0].toUpperCase() + replacement.slice(1)
+  }
+  return replacement
+}
+
+function applySwaps(text: string, swaps: Swap[], onChange?: (from: string, to: string) => void): string {
+  let out = text
+  for (const swap of swaps) {
+    const re = new RegExp(swap.re.source, swap.re.flags)
+    out = out.replace(re, (match, ...args) => {
+      const offset = args[args.length - 2] as number
+      const whole = args[args.length - 1] as string
+      const before = whole.slice(0, offset)
+      const after = whole.slice(offset + match.length)
+      if (swap.guard && !swap.guard(before, after)) return match
+      onChange?.(match, swap.to)
+      return matchCase(match, swap.to)
+    })
+  }
+  return out
+}
 
 /**
  * The flagship transformation. One input, four readings: what you wrote, what a
@@ -103,32 +155,27 @@ export function buildVariants(input: string): Variants {
 
   // 2. Professional — register lifted, hedges trimmed.
   let professional = natural
-  for (const [re, to] of HEDGE_TRIM) {
-    if (typeof to === 'string') professional = professional.replace(re, to)
-  }
-  for (const [re, to] of PROFESSIONAL_SWAPS) {
-    if (re.test(professional)) {
-      const before = professional.match(re)?.[0] ?? ''
-      professional = professional.replace(re, to)
-      if (before && normalize(before) !== normalize(to)) {
-        changes.push({ kind: 'tone', from: before, to, why: `"${to}" sits better in a written professional register.` })
-      }
-    }
-  }
+  for (const [re, to] of HEDGE_TRIM) professional = professional.replace(re, to)
+  professional = applySwaps(professional, PROFESSIONAL_SWAPS, (from, to) => {
+    changes.push({ kind: 'tone', from, to, why: `"${to}" sits better in a written professional register.` })
+  })
   professional = tidy(capitalise(professional))
 
   // 3. Precise — the sharpest version, hedges removed, claims committed to.
-  let precise = professional
-  for (const [re, to] of PRECISE_SWAPS) precise = precise.replace(re, to)
+  let precise = applySwaps(professional, PRECISE_SWAPS)
   precise = precise
     .replace(/\bI think (the|this|that|it)\b/gi, '$1')
     .replace(/\bthere (could|can) be\b/gi, 'there are')
   precise = tidy(capitalise(precise))
-  if (normalize(precise) !== normalize(professional)) {
+  // Only describe the hedge removal if a hedge was actually removed, and quote
+  // the learner's own words rather than a generic example.
+  const removedHedge = ['I think', 'there could be', 'there can be', 'maybe', 'a bit', 'sort of']
+    .find((h) => new RegExp(`\\b${h}\\b`, 'i').test(professional) && !new RegExp(`\\b${h}\\b`, 'i').test(precise))
+  if (removedHedge) {
     changes.push({
       kind: 'concision',
-      from: 'I think… there could be…',
-      to: 'a committed claim',
+      from: removedHedge,
+      to: 'dropped',
       why: 'Removing the hedge makes the same point land as a judgement rather than a guess. Use this version when you are confident.',
     })
   }

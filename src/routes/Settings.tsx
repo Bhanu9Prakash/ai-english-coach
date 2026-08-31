@@ -98,7 +98,7 @@ export default function Settings() {
                   onClick={() => setPreference('dailyGoalMinutes', m)}
                   className={cn(
                     'min-h-9 px-3 rounded-[var(--radius-xs)] text-label font-medium tabular transition-colors',
-                    p.dailyGoalMinutes === m ? 'bg-[var(--surface)] text-ink shadow-sm' : 'text-ink-3 hover:text-ink-2',
+                    p.dailyGoalMinutes === m ? 'bg-[var(--surface-3)] text-ink border border-[var(--border)] shadow-sm' : 'text-ink-3 hover:text-ink-2',
                   )}
                 >
                   {m}m

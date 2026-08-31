@@ -970,10 +970,11 @@ function upsertSnapshot(data: LucidState) {
 }
 
 function buildSessionHeadline(activities: number, retries: number, accuracy: number): string {
-  if (retries >= 2) return `${activities} activities, and you redid ${retries} corrections from memory.`
-  if (accuracy >= 85) return `${activities} activities at ${accuracy}% accuracy — that is above your target band.`
-  if (accuracy < 60) return `${activities} activities. This was a hard set; the next one adapts down.`
-  return `${activities} activities completed at ${accuracy}% accuracy.`
+  const n = `${activities} ${activities === 1 ? 'activity' : 'activities'}`
+  if (retries >= 2) return `${n}, and you redid ${retries} corrections from memory.`
+  if (accuracy >= 85) return `${n} at ${accuracy}% accuracy — that is above your target band.`
+  if (accuracy < 60) return `${n}. This was a hard set; the next one adapts down.`
+  return `${n} completed at ${accuracy}% accuracy.`
 }
 
 /* ------------------------------------------------------------- selectors -- */
